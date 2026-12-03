@@ -2,6 +2,7 @@ Options -Indexes
 DirectoryIndex index.php
 <IfModule mod_rewrite.c>
 RewriteEngine On
+RewriteRule ^\.git(?:/|$) - [F,L,NC]
 RewriteRule ^(?:app|database|tools|tests|scripts)(?:/|$) - [F,L,NC]
 RewriteRule ^(?:README\.md|SECURITY\.md|config\.sample\.php|\.env|composer\.(?:json|lock))$ - [F,L,NC]
 </IfModule>
