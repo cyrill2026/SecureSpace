@@ -1,0 +1,10 @@
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^(?:app|database|tools|tests|scripts)(?:/|$) - [F,L,NC]
+RewriteRule ^(?:README\.md|SECURITY\.md|config\.sample\.php|\.env|composer\.(?:json|lock))$ - [F,L,NC]
+</IfModule>
+<FilesMatch "\.(?:sql|ini|log|bak|conf|md|sh)$">
+Require all denied
+</FilesMatch>
