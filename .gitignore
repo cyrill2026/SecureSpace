@@ -1,0 +1,34 @@
+
+# Never commit credentials
+config.php
+app/config.local.php
+config.local.php
+.env
+.env.*
+!/.env.example
+
+# Security keys
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Dependencies
+vendor/
+node_modules/
+
+# Logs and private files
+*.log
+logs/
+private/
+backups/
+*.bak
+*.zip
+
+# Private test account credentials
+Test_Accounts.md
+Test_Accounts.txt
+
+# IDE settings
+.idea/
+.vscode/
