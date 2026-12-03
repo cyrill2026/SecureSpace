@@ -1,0 +1,15 @@
+# SecureSpace — Security model, assumptions and limitations
+
+**Threats addressed:** SQL injection (PDO native prepared statements), cross-site scripting (context-appropriate HTML escaping + strict CSP), cross-site request forgery (synchronizer tokens), login guessing (account/IP throttling), session fixation (session ID rotation), stale privileged sessions (server-side session version checks), broken access control (role and ownership checks), double booking (InnoDB transactions and row locking), unsafe CSV formulas (formula-prefix escaping), and information disclosure (generic error display / directory protection).
+
+**Boundaries:** A registered member can only view their own reservations and notifications; approvers can view and process reservation requests but cannot change user roles or facility configuration; admins can manage facilities and member/approver roles, view reports and audit logs, and cancel bookings. Role checks occur on the server. Public busy-time views reveal approved time slots but not requester identities or event titles.
+
+**Secrets:** No initial admin account/password is included. Create one using the CLI-only script. `app/config.php` stores local DB credentials and must be protected by Apache `.htaccess`. Never push production secrets or real data to public GitHub. The default XAMPP `root` login with a blank password must NEVER be used on a publicly accessible site.
+
+**Session rules:** Cookies are HttpOnly, SameSite Lax, and Secure on HTTPS. Sessions expire after 30 minutes of inactivity, IDs rotate at login/password change, and password/access changes invalidate older sessions.
+
+**Approval concurrency:** Approvals begin by locking the facility row with `SELECT ... FOR UPDATE`; they then lock the reservation row and check for an existing approved overlap before writing status. This serializes approvals for the same facility under InnoDB. Member cancellations use row locks and check ownership and status. Status fields are always stored server-side.
+
+**Important limitations:** The software has not been penetration tested and should not be claimed "100% secure." This environment cannot run live MySQL/XAMPP end-to-end tests; validate the whole workflow locally after import. Anti-automation beyond account/IP throttles, administrator recovery, verified email, MFA, and a hardened reverse-proxy configuration are **not included**. Audit logs are intended for classroom accountability; hardened production audit storage and retention would require further work. IP-based throttling can affect multiple users behind shared IPs. Public browsers do not need access to raw SQL/config directories; Apache protection is required. Browser/client-side form checks do not replace server validation.
+
+**Suggested evaluation demonstration:** Show a failed SQL injection string in the username field that does not bypass login, reject a forged CSRF POST, deny a member access to another member's booking, and demonstrate conflicting approval attempts. Use authorization-safe testing on your own demo server only. Document your test results rather than asserting any untested guarantees.
